@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>說出我的中文</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f26b1d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, encouraging, adult — never childish
+   IDEA: a well-thumbed pocket phrasebook; each lesson is a tab-edged page
+   PICTURE: the current sentence, set huge, with its pinyin above and translation below
+   COLOUR and TYPE: textbook orange + sky blue on white; Noto Sans TC, big sizes
+   LAYOUT: one phone column, sticky bottom action bar, 44px+ targets */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15171c);--card:light-dark(#fff4ea,#22252c);--ink:light-dark(#1d1a17,#f3efe9);--mut:light-dark(#6d655d,#a9a39b);--or:#f26b1d;--orD:light-dark(#c4500c,#ff9a5c);--sky:light-dark(#1f6fd1,#6fb0ff);--ok:light-dark(#18864b,#5fd497);--bad:light-dark(#d1342b,#ff7a72);--line:light-dark(#eadfd4,#343842)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 120px}
+header{display:flex;align-items:center;gap:10px;padding:8px 0 14px}
+header h1{font-size:22px;margin:0;font-weight:900;letter-spacing:.02em}
+header .sub{font-size:13px;color:var(--mut)}
+.back{border:0;background:var(--card);color:var(--ink);width:44px;height:44px;border-radius:50%;font-size:20px;cursor:pointer}
+.nat{display:block;font-size:13px;color:var(--mut);font-weight:400;line-height:1.35}
+button{font:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.btn{min-height:52px;border:0;border-radius:16px;padding:8px 18px;font-weight:700;font-size:17px;background:var(--card);color:var(--ink)}
+.btn.pri{background:var(--or);color:#fff}.btn.sky{background:var(--sky);color:#fff}
+.btn .nat{color:inherit;opacity:.8}
+.hero{background:var(--or);color:#fff;border-radius:24px;padding:22px 20px;margin-bottom:18px;position:relative;overflow:hidden}
+.hero h2{margin:0;font-size:34px;line-height:1.1;font-weight:900}
+.hero p{margin:8px 0 0;opacity:.92}
+.hero{padding-right:130px}.hero svg{position:absolute;right:4px;bottom:-14px;width:130px}@media(max-width:380px){.hero{padding-right:20px}.hero svg{opacity:.3}}
+label.f{display:block;margin:14px 0 6px;font-weight:700}
+select,input{width:100%;font:inherit;font-size:17px;min-height:52px;border:2px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--bg);color:var(--ink)}
+.langs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.langs button{min-height:64px;border:2px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);font-weight:700}
+.langs button[aria-pressed=true]{border-color:var(--or);background:var(--card)}
+.list{display:grid;gap:12px}
+.lesson{display:grid;grid-template-columns:88px 1fr auto;align-items:center;gap:12px;text-align:left;border:0;border-radius:20px;background:var(--card);color:var(--ink);padding:14px;min-height:80px}
+.lesson .n{position:relative;width:88px}.lesson .n svg{display:block;width:88px;border-radius:12px}.lesson .n i{position:absolute;left:-6px;top:-6px;width:28px;height:28px;border-radius:50%;background:var(--or);color:#fff;font-style:normal;font-weight:900;display:grid;place-items:center;font-size:15px}
+.banner{border-radius:20px;overflow:hidden;margin-bottom:14px}.banner svg{display:block;width:100%;max-height:160px}
+.msg.ai{display:flex;gap:8px;align-items:flex-start}.msg.ai .av{flex:none;width:40px;height:40px}.msg.ai .av svg{width:40px;height:40px}
+.role{display:flex;align-items:center;gap:12px;margin:0 0 12px}.role svg{width:56px;height:56px;flex:none}
+.lesson b{font-size:19px}.stars{color:var(--or);font-size:18px;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.tabs button{min-height:52px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;font-weight:700}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dots{display:flex;gap:6px;justify-content:center;margin:4px 0 12px;flex-wrap:wrap}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--or)}.dots i.done{background:var(--ok)}
+.sent{background:var(--card);border-radius:24px;padding:22px 18px;text-align:center}
+.py{color:var(--sky);font-size:17px;min-height:1.6em}
+.zh{font-size:clamp(28px,8vw,40px);font-weight:700;line-height:1.35;letter-spacing:.04em;margin:4px 0}
+.zh span.ok{color:var(--ok)}.zh span.bad{color:var(--bad);text-decoration:underline wavy;text-underline-offset:6px}
+.tr{color:var(--mut);font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.row .btn{flex:1 1 130px}
+.toggle{display:flex;justify-content:center;gap:8px;margin-top:10px;font-size:14px;color:var(--mut)}
+.toggle button{border:0;background:none;color:var(--sky);text-decoration:underline;min-height:44px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.bar .in{max-width:560px;margin:0 auto;display:flex;gap:10px}
+.mic{flex:1;min-height:64px;border:0;border-radius:20px;background:var(--or);color:#fff;font-weight:900;font-size:20px;display:flex;align-items:center;justify-content:center;gap:10px}
+.mic.rec{background:var(--bad);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px color-mix(in srgb,var(--bad) 25%,transparent)}}
+@media (prefers-reduced-motion:reduce){.mic.rec{animation:none}}
+.pic svg{display:block;width:min(160px,45vw);height:auto;margin:0 auto 8px}
+.heard{margin-top:12px;font-size:15px;color:var(--mut);min-height:1.5em}
+.result{margin-top:16px;border:2px solid var(--line);border-radius:20px;padding:16px}
+.score{display:flex;align-items:baseline;gap:10px}
+.score b{font-size:48px;line-height:1;font-weight:900;color:var(--orD)}
+.tip{margin-top:10px;background:var(--card);border-radius:14px;padding:12px;font-size:16px}
+.tip .nat{font-size:15px;color:var(--ink);margin-top:4px}
+.chat{display:grid;gap:10px}
+.msg{max-width:85%;padding:10px 14px;border-radius:18px;font-size:18px}
+.msg.ai{background:none;justify-self:start;padding:0}.msg.ai>span:last-child{background:var(--card);padding:10px 14px;border-radius:18px;border-bottom-left-radius:4px}
+.msg.me{background:var(--sky);color:#fff;justify-self:end;border-bottom-right-radius:4px}
+.msg small{display:block;font-size:13px;opacity:.8}
+.hint{border:2px dashed var(--or);border-radius:16px;padding:12px;margin-top:8px}
+.hint .zh{font-size:22px}
+.note{font-size:13px;color:var(--mut);margin-top:18px}
+.type{display:flex;gap:8px;margin-top:10px}.type input{flex:1}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" aria-live="polite">載入中…</div>
+<div class="bar" id="bar" hidden><div class="in"><button class="btn" id="play" aria-label="播放示範">▶︎</button><button class="mic" id="mic"><span id="micT">按一下開始說</span></button></div></div>
+
+<script>
+{
+const L = [
+ {t:"你好",life:"家長日：跟孩子的導師自我介紹",s:[
+  ["你好，我是李大文。","Nǐ hǎo, wǒ shì Lǐ Dàwén.","Xin chào, tôi là Lý Đại Văn.","Halo, saya Li Dawen.","Hello, I am Li Dawen."],
+  ["你好，我叫陳心美。","Nǐ hǎo, wǒ jiào Chén Xīnměi.","Xin chào, tôi tên là Trần Tâm Mỹ.","Halo, nama saya Chen Xinmei.","Hello, my name is Chen Xinmei."],
+  ["他叫什麼名字？","Tā jiào shénme míngzi?","Anh ấy tên là gì?","Siapa namanya?","What is his name?"],
+  ["他叫林東明。","Tā jiào Lín Dōngmíng.","Anh ấy tên là Lâm Đông Minh.","Namanya Lin Dongming.","His name is Lin Dongming."]],
+  d:[["你好，我是王老師。你叫什麼名字？", "老師好，我叫阿蘭。", ["叫"], "Chào cô, tôi tên là Lan.", "Halo Bu Guru, nama saya Lan.", "Hello teacher, my name is Lan."], ["他叫什麼名字？", "他叫林東明。", ["他叫", "叫"], "Cháu tên là Lâm Đông Minh.", "Namanya Lin Dongming.", "His name is Lin Dongming."]]},
+ {t:"你家有幾個人？",life:"跟鄰居聊家人",s:[
+  ["心美，你家有幾個人？","Xīnměi, nǐ jiā yǒu jǐ ge rén?","Tâm Mỹ, nhà bạn có mấy người?","Xinmei, ada berapa orang di keluargamu?","Xinmei, how many people are in your family?"],
+  ["我家有五個人，爸爸、媽媽、哥哥、弟弟和我。","Wǒ jiā yǒu wǔ ge rén, bàba, māma, gēge, dìdi hé wǒ.","Nhà tôi có năm người: bố, mẹ, anh trai, em trai và tôi.","Keluarga saya lima orang: ayah, ibu, kakak laki-laki, adik laki-laki, dan saya.","Five people: dad, mom, older brother, younger brother and me."],
+  ["大文，你家有幾個人？","Dàwén, nǐ jiā yǒu jǐ ge rén?","Đại Văn, nhà bạn có mấy người?","Dawen, ada berapa orang di keluargamu?","Dawen, how many people are in your family?"],
+  ["我家有四個人，爸爸、媽媽、妹妹和我。老師呢？","Wǒ jiā yǒu sì ge rén, bàba, māma, mèimei hé wǒ. Lǎoshī ne?","Nhà tôi có bốn người: bố, mẹ, em gái và tôi. Còn cô?","Keluarga saya empat orang: ayah, ibu, adik perempuan, dan saya. Kalau Ibu Guru?","Four people: dad, mom, younger sister and me. And you, teacher?"],
+  ["我家有三個人。","Wǒ jiā yǒu sān ge rén.","Nhà cô có ba người.","Keluarga saya tiga orang.","There are three people in my family."]],
+  d:[["你好！你家有幾個人？", "我家有四個人。", ["家有", "個人"], "Nhà tôi có bốn người.", "Keluarga saya empat orang.", "There are four people in my family."], ["我家有三個人。你家有誰呢？", "爸爸、媽媽、弟弟和我。", ["爸爸", "媽媽", "弟弟", "和我"], "Bố, mẹ, em trai và tôi.", "Ayah, ibu, adik laki-laki, dan saya.", "Dad, mom, younger brother and me."]]},
+ {t:"你們班有幾個同學？",life:"補校教室：跟新同學聊天",s:[
+  ["心美，你們班有幾個同學？","Xīnměi, nǐmen bān yǒu jǐ ge tóngxué?","Tâm Mỹ, lớp bạn có bao nhiêu bạn học?","Xinmei, ada berapa teman sekelasmu?","Xinmei, how many classmates are in your class?"],
+  ["我們班有九個同學，兩個男生，七個女生。","Wǒmen bān yǒu jiǔ ge tóngxué, liǎng ge nánshēng, qī ge nǚshēng.","Lớp tôi có chín bạn: hai nam, bảy nữ.","Kelas kami sembilan murid: dua laki-laki, tujuh perempuan.","Nine classmates: two boys and seven girls."],
+  ["東明，你們班呢？","Dōngmíng, nǐmen bān ne?","Đông Minh, còn lớp bạn?","Dongming, bagaimana kelasmu?","Dongming, what about your class?"],
+  ["我們班有十個同學，八個男生，兩個女生。","Wǒmen bān yǒu shí ge tóngxué, bā ge nánshēng, liǎng ge nǚshēng.","Lớp tôi có mười bạn: tám nam, hai nữ.","Kelas kami sepuluh murid: delapan laki-laki, dua perempuan.","Ten classmates: eight boys and two girls."],
+  ["我們班也有十個同學，六個女生，四個男生。","Wǒmen bān yě yǒu shí ge tóngxué, liù ge nǚshēng, sì ge nánshēng.","Lớp tôi cũng có mười bạn: sáu nữ, bốn nam.","Kelas kami juga sepuluh murid: enam perempuan, empat laki-laki.","Ours also has ten: six girls and four boys."]],
+  d:[["你們班有幾個同學？", "我們班有十個同學。", ["班", "同學"], "Lớp tôi có mười bạn.", "Kelas kami sepuluh murid.", "Our class has ten classmates."], ["有幾個男生？幾個女生？", "兩個男生，八個女生。", ["男生", "女生"], "Hai nam, tám nữ.", "Dua laki-laki, delapan perempuan.", "Two men and eight women."], ["我們班也有十個同學！", "你們班也有十個同學。", ["也"], "Lớp bạn cũng có mười bạn.", "Kelasmu juga sepuluh murid.", "Your class also has ten."]]},
+ {t:"來吃早餐",life:"早餐店：點早餐",s:[
+  ["大文，來吃早餐。","Dàwén, lái chī zǎocān.","Đại Văn, ra ăn sáng nào.","Dawen, ayo sarapan.","Dawen, come eat breakfast."],
+  ["今天早餐有什麼？","Jīntiān zǎocān yǒu shénme?","Bữa sáng hôm nay có gì?","Sarapan hari ini apa?","What's for breakfast today?"],
+  ["有牛奶、麵包，還有水果。","Yǒu niúnǎi, miànbāo, hái yǒu shuǐguǒ.","Có sữa, bánh mì, và cả trái cây.","Ada susu, roti, dan juga buah.","Milk, bread, and also fruit."],
+  ["我還要喝果汁。","Wǒ hái yào hē guǒzhī.","Con còn muốn uống nước ép nữa.","Saya juga mau minum jus.","I also want to drink juice."]],
+  d:[["早安！今天早餐要吃什麼？", "我要吃麵包，還要吃水果。", ["麵包", "水果", "還要"], "Tôi muốn ăn bánh mì, còn muốn ăn trái cây.", "Saya mau makan roti, juga mau makan buah.", "I want bread, and also fruit."], ["好的。要喝什麼？", "我要喝牛奶，還要喝果汁。", ["牛奶", "果汁", "喝"], "Tôi muốn uống sữa, còn muốn uống nước ép.", "Saya mau minum susu, juga mau minum jus.", "I want milk, and also juice."]]},
+ {t:"我喜歡夏天",life:"上班：跟同事聊天氣",s:[
+  ["今天很冷！","Jīntiān hěn lěng!","Hôm nay lạnh quá!","Hari ini dingin sekali!","It's very cold today!"],
+  ["我也覺得有一點冷。","Wǒ yě juéde yǒu yìdiǎn lěng.","Tôi cũng thấy hơi lạnh.","Saya juga merasa agak dingin.","I also feel a little cold."],
+  ["我不喜歡冬天，冬天太冷了。","Wǒ bù xǐhuān dōngtiān, dōngtiān tài lěng le.","Tôi không thích mùa đông, mùa đông lạnh quá.","Saya tidak suka musim dingin, terlalu dingin.","I don't like winter; it's too cold."],
+  ["我喜歡夏天。","Wǒ xǐhuān xiàtiān.","Tôi thích mùa hè.","Saya suka musim panas.","I like summer."],
+  ["可是夏天太熱了。","Kěshì xiàtiān tài rè le.","Nhưng mùa hè nóng quá.","Tapi musim panas terlalu panas.","But summer is too hot."]],
+  d:[["今天很冷！", "我也覺得有一點冷。", ["覺得", "有一點", "冷"], "Tôi cũng thấy hơi lạnh.", "Saya juga merasa agak dingin.", "I also feel a little cold."], ["我喜歡冬天，你呢？", "我不喜歡冬天，冬天太冷了。", ["不喜歡", "太冷"], "Tôi không thích mùa đông, mùa đông lạnh quá.", "Saya tidak suka musim dingin, terlalu dingin.", "I don't like winter; it's too cold."], ["你喜歡夏天？", "我喜歡夏天，可是夏天太熱了。", ["夏天", "可是", "熱"], "Tôi thích mùa hè, nhưng mùa hè nóng quá.", "Saya suka musim panas, tapi terlalu panas.", "I like summer, but it's too hot."]]},
+ {t:"我的生日",life:"朋友邀請你去生日會",s:[
+  ["我的生日快到了，來我家吃蛋糕，好不好？","Wǒ de shēngrì kuài dào le, lái wǒ jiā chī dàngāo, hǎo bù hǎo?","Sắp đến sinh nhật tôi rồi, đến nhà tôi ăn bánh kem nhé?","Ulang tahun saya sudah dekat, datang ke rumah makan kue, ya?","My birthday is coming. Come eat cake at my house, OK?"],
+  ["好，你的生日是幾月幾號？","Hǎo, nǐ de shēngrì shì jǐ yuè jǐ hào?","Được, sinh nhật bạn ngày mấy tháng mấy?","Boleh, ulang tahunmu tanggal berapa?","OK. When is your birthday?"],
+  ["我的生日是十一月二十八號，你呢？","Wǒ de shēngrì shì shíyī yuè èrshíbā hào, nǐ ne?","Sinh nhật tôi là ngày 28 tháng 11, còn bạn?","Ulang tahun saya 28 November, kamu?","November 28. And you?"],
+  ["我的生日是九月三十號。","Wǒ de shēngrì shì jiǔ yuè sānshí hào.","Sinh nhật tôi là ngày 30 tháng 9.","Ulang tahun saya 30 September.","Mine is September 30."],
+  ["你喜歡什麼禮物？","Nǐ xǐhuān shénme lǐwù?","Bạn thích quà gì?","Kamu suka hadiah apa?","What gift do you like?"],
+  ["我喜歡玩具和漫畫書。","Wǒ xǐhuān wánjù hé mànhuà shū.","Tôi thích đồ chơi và truyện tranh.","Saya suka mainan dan komik.","I like toys and comics."]],
+  d:[["我的生日快到了，來我家吃蛋糕，好不好？", "好！你的生日是幾月幾號？", ["好", "幾月", "幾號"], "Được! Sinh nhật bạn ngày mấy tháng mấy?", "Boleh! Ulang tahunmu tanggal berapa?", "OK! When is your birthday?"], ["十二月二十號。你的生日呢？", "我的生日是九月三十號。", ["生日", "月", "號"], "Sinh nhật tôi là ngày 30 tháng 9.", "Ulang tahun saya 30 September.", "My birthday is September 30."], ["你喜歡什麼禮物？", "我喜歡蛋糕和漫畫書。", ["喜歡"], "Tôi thích bánh kem và truyện tranh.", "Saya suka kue dan komik.", "I like cake and comic books."]]}
+];
+
+const SK="#f5c9a3",HR="#3b2a20";
+const ART=[
+`<svg viewBox="0 0 120 90"><rect width="120" height="90" rx="14" fill="#ffe2c9"/><circle cx="38" cy="40" r="11" fill="${SK}"/><path d="M27 37q11-14 22 0" fill="${HR}"/><path d="M22 82q0-26 16-26t16 26z" fill="#f26b1d"/><circle cx="82" cy="40" r="11" fill="${SK}"/><path d="M71 40q2-15 22-2v-4q-12-10-22 6z" fill="${HR}"/><path d="M66 82q0-26 16-26t16 26z" fill="#1f6fd1"/><path d="M98 60l10-14" stroke="${SK}" stroke-width="6" stroke-linecap="round"/><rect x="44" y="6" width="34" height="18" rx="9" fill="#fff"/><text x="61" y="19" font-size="11" text-anchor="middle" fill="#1d1a17" font-weight="700">你好</text></svg>`,
+`<svg viewBox="0 0 120 90"><rect width="120" height="90" rx="14" fill="#dcecff"/><path d="M20 44L60 12l40 32v38H20z" fill="#fff"/><path d="M14 46L60 8l46 38" stroke="#f26b1d" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="30" y="50" width="60" height="32" fill="#ffe2c9"/>${[38,52,66,80].map((x,i)=>`<circle cx="${x}" cy="${i>1?66:62}" r="${i>1?5:6}" fill="${SK}"/><path d="M${x-6} 82q0-12 6-12t6 12z" fill="${["#1f6fd1","#f26b1d","#18864b","#c4500c"][i]}"/>`).join("")}</svg>`,
+`<svg viewBox="0 0 120 90"><rect width="120" height="90" rx="14" fill="#e3f4e6"/><rect x="16" y="12" width="88" height="44" rx="6" fill="#2f5d46"/><text x="60" y="41" font-size="18" text-anchor="middle" fill="#fff" font-weight="700">十</text>${Array.from({length:10},(_,i)=>`<circle cx="${24+i*8}" cy="${i%2?50:20}" r="2.5" fill="#fff"/>`).join("")}<rect x="22" y="64" width="34" height="8" rx="3" fill="#c4500c"/><rect x="64" y="64" width="34" height="8" rx="3" fill="#c4500c"/><path d="M26 72v12M52 72v12M68 72v12M94 72v12" stroke="#8a5a3a" stroke-width="3"/></svg>`,
+`<svg viewBox="0 0 120 90"><rect width="120" height="90" rx="14" fill="#fff1d6"/><ellipse cx="54" cy="62" rx="40" ry="14" fill="#fff" stroke="#eadfd4" stroke-width="2"/><path d="M28 58q0-16 20-16t20 16z" fill="#e2a35a"/><path d="M34 50q14-6 28 0" stroke="#c4802e" stroke-width="2" fill="none"/><circle cx="76" cy="54" r="9" fill="#d1342b"/><path d="M76 45q2-5 6-6" stroke="#18864b" stroke-width="3" fill="none"/><rect x="88" y="24" width="20" height="38" rx="4" fill="#fff" stroke="#1f6fd1" stroke-width="3"/><rect x="91" y="34" width="14" height="25" fill="#e8f1ff"/></svg>`,
+`<svg viewBox="0 0 120 90"><rect width="120" height="90" rx="14" fill="#ffe2c9"/><path d="M60 0V90H106a14 14 0 0 0 14-14V14A14 14 0 0 0 106 0z" fill="#dcecff"/><circle cx="32" cy="45" r="15" fill="#f6b300"/>${Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return`<path d="M${32+Math.cos(a)*20} ${45+Math.sin(a)*20}L${32+Math.cos(a)*26} ${45+Math.sin(a)*26}" stroke="#f6b300" stroke-width="4" stroke-linecap="round"/>`}).join("")}${[0,60,120].map(d=>`<path d="M90 25v40" stroke="#1f6fd1" stroke-width="4" stroke-linecap="round" transform="rotate(${d} 90 45)"/>`).join("")}</svg>`,
+`<svg viewBox="0 0 120 90"><rect width="120" height="90" rx="14" fill="#ffe0ea"/><rect x="22" y="48" width="50" height="30" rx="4" fill="#fff"/><path d="M22 58q6 6 12 0t12 0 12 0 14 0" stroke="#f26b1d" stroke-width="5" fill="none"/>${[34,47,60].map(x=>`<rect x="${x-2}" y="34" width="4" height="14" fill="#1f6fd1"/><path d="M${x} 26q4 4 0 8q-4-4 0-8" fill="#f6b300"/>`).join("")}<rect x="80" y="50" width="26" height="28" rx="3" fill="#1f6fd1"/><rect x="90" y="50" width="6" height="28" fill="#f6b300"/><path d="M93 50q-10-12-4-12t4 12q10-12 4-12t-4 12" fill="#f6b300"/></svg>`];
+const face=(hair,shirt,extra)=>`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#ffe2c9"/><path d="M8 48q0-14 16-14t16 14z" fill="${shirt}"/><circle cx="24" cy="21" r="10" fill="${SK}"/><path d="${hair}" fill="${HR}"/>${extra||""}</svg>`;
+const ROLE=[face("M14 20q0-12 10-12t10 12q-2-6-10-6t-10 6z","#2f5d46",`<circle cx="20" cy="22" r="3.5" fill="none" stroke="#1d1a17" stroke-width="1.5"/><circle cx="28" cy="22" r="3.5" fill="none" stroke="#1d1a17" stroke-width="1.5"/>`),
+ face("M13 26q-2-18 11-18t11 18v8h-4v-8q-2-10-7-10t-7 10v8h-4z","#e86a92"),
+ face("M14 19q0-11 10-11t10 11z","#1f6fd1",`<rect x="28" y="36" width="12" height="10" rx="1" fill="#f6b300"/>`),
+ face("M14 19q0-11 10-11t10 11z","#fff",`<path d="M16 36h16v12H16z" fill="#f26b1d"/><path d="M15 13h18v-4q-9-4-18 0z" fill="#fff" stroke="#eadfd4"/>`),
+ face("M14 19q0-11 10-11t10 11z","#6d655d",`<path d="M12 17q12-14 24 0z" fill="#f6b300"/>`),
+ face("M13 26q-2-18 11-18t11 18q-2-10-11-10t-11 10z","#18864b")];
+const HERO=`<svg viewBox="0 0 160 160" aria-hidden="true"><rect x="40" y="20" width="70" height="128" rx="14" fill="#fff"/><rect x="47" y="34" width="56" height="96" rx="4" fill="#ffe2c9"/><rect x="52" y="44" width="40" height="16" rx="8" fill="#1f6fd1"/><rect x="58" y="66" width="40" height="16" rx="8" fill="#fff"/><text x="78" y="78" font-size="10" text-anchor="middle" fill="#f26b1d" font-weight="900">你好</text><circle cx="75" cy="112" r="10" fill="#f26b1d"/><rect x="72" y="105" width="6" height="10" rx="3" fill="#fff"/><path d="M118 50q10 12 0 24M126 42q18 20 0 40" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
+const IC=(()=>{
+ const O="#f26b1d",B="#1f6fd1",G="#18864b",R="#d1342b",Y="#f6b300",K="#1d1a17",W="#fff",PK="#e86a92",BR="#c4802e";
+ const fig=(x,y,s,c,h)=>{const hr=h==="f"?`<path d="M${x-9*s} ${y+2*s}q0-14 ${9*s}-14t${9*s} 14v10h-${4*s}v-8h-${10*s}v8h-${4*s}z" fill="${HR}"/>`:h==="m"?`<path d="M${x-8*s} ${y-1*s}q0-10 ${8*s}-10t${8*s} 10q-3-5-${8*s}-5t-${8*s} 5z" fill="${HR}"/>`:h==="kid"?`<circle cx="${x-9*s}" cy="${y-6*s}" r="${3.5*s}" fill="${HR}"/><circle cx="${x+9*s}" cy="${y-6*s}" r="${3.5*s}" fill="${HR}"/><path d="M${x-8*s} ${y-1*s}q0-10 ${8*s}-10t${8*s} 10z" fill="${HR}"/>`:"";
+  return `<path d="M${x-12*s} ${y+30*s}q0-18 ${12*s}-18t${12*s} 18z" fill="${c}"/>${h==="f"?hr:""}<circle cx="${x}" cy="${y}" r="${8*s}" fill="${SK}"/>${h!=="f"?hr:""}`};
+ const bubble=(t,x=50,y=24,w=56)=>`<rect x="${x-w/2}" y="${y-14}" width="${w}" height="24" rx="12" fill="${W}" stroke="#eadfd4" stroke-width="2"/><path d="M${x-6} ${y+9}l-4 9 12-9" fill="${W}"/><text x="${x}" y="${y+4}" font-size="15" font-weight="700" text-anchor="middle" fill="${K}">${t}</text>`;
+ const ring=(x,y)=>`<circle cx="${x}" cy="${y}" r="24" fill="none" stroke="${O}" stroke-width="4" stroke-dasharray="6 5"/>`;
+ const num=(n,lab)=>{const d=Math.min(n,10),cols=d>5?5:d;let c="";for(let i=0;i<d;i++)c+=`<circle cx="${50-(cols-1)*8+(i%cols)*16}" cy="${i<5?70:86}" r="6" fill="${O}"/>`;return`<text x="50" y="${d?52:62}" font-size="${String(lab).length>2?30:40}" font-weight="900" text-anchor="middle" fill="${B}">${lab}</text>`+c};
+ const cal=t=>`<rect x="22" y="22" width="56" height="58" rx="8" fill="${W}" stroke="${B}" stroke-width="4"/><rect x="22" y="22" width="56" height="16" rx="8" fill="${R}"/><path d="M34 16v12M66 16v12" stroke="${K}" stroke-width="4" stroke-linecap="round"/><text x="50" y="70" font-size="${t.length>2?18:24}" font-weight="900" text-anchor="middle" fill="${K}">${t}</text>`;
+ const bars=n=>[0,1,2].map(i=>`<rect x="${24+i*20}" y="${70-i*16}" width="14" height="${12+i*16}" rx="3" fill="${i<n?O:"#eadfd4"}"/>`).join("");
+ const thermo=(lv,c)=>`<rect x="42" y="14" width="16" height="58" rx="8" fill="${W}" stroke="${K}" stroke-width="3"/><circle cx="50" cy="76" r="12" fill="${c}"/><rect x="46" y="${72-lv}" width="8" height="${lv}" fill="${c}"/>`;
+ const sun=(x=50,y=50,r=14)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${Y}"/>`+Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return`<path d="M${x+Math.cos(a)*(r+5)} ${y+Math.sin(a)*(r+5)}L${x+Math.cos(a)*(r+12)} ${y+Math.sin(a)*(r+12)}" stroke="${Y}" stroke-width="4" stroke-linecap="round"/>`}).join("");
+ const plate=`<ellipse cx="50" cy="74" rx="34" ry="10" fill="${W}" stroke="#eadfd4" stroke-width="3"/>`;
+ const bread=(x=50,y=64)=>`<path d="M${x-20} ${y+6}v-12q0-10 20-10t20 10v12z" fill="#e2a35a"/><path d="M${x-12} ${y-6}q12-6 24 0" stroke="${BR}" stroke-width="2" fill="none"/>`;
+ const apple=(x,y,r=11)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${R}"/><path d="M${x} ${y-r}q2-6 7-7" stroke="${G}" stroke-width="3" fill="none"/>`;
+ const cake=`<rect x="24" y="50" width="52" height="30" rx="5" fill="${W}" stroke="#eadfd4" stroke-width="2"/><path d="M24 60q7 7 13 0t13 0 13 0 13 0" stroke="${PK}" stroke-width="5" fill="none"/>`+[36,50,64].map(x=>`<rect x="${x-2}" y="36" width="4" height="14" fill="${B}"/><path d="M${x} 27q5 5 0 9q-5-4 0-9" fill="${Y}"/>`).join("");
+ const gift=`<rect x="26" y="40" width="48" height="40" rx="4" fill="${B}"/><rect x="22" y="34" width="56" height="12" rx="3" fill="${B}"/><rect x="46" y="34" width="8" height="46" fill="${Y}"/><path d="M50 34q-16-16-18-4t18 4q16-16 18-4t-18 4" fill="${Y}"/>`;
+ const house=`<path d="M22 50L50 26l28 24v32H22z" fill="${W}" stroke="${O}" stroke-width="4" stroke-linejoin="round"/><rect x="43" y="60" width="14" height="22" fill="${O}"/>`;
+ const board=`<rect x="14" y="16" width="72" height="40" rx="4" fill="#2f5d46"/><path d="M24 30h30M24 42h20" stroke="${W}" stroke-width="3"/>`;
+ const D={
+ "你好":fig(30,52,1,O,"m")+fig(70,52,1,B,"f")+bubble("你好",50,20,50),
+ "我":fig(50,46,1.3,O,"m")+`<path d="M58 72l-10-6" stroke="${SK}" stroke-width="6" stroke-linecap="round"/>`+ring(50,52),
+ "你":fig(28,50,.9,"#bbb","m")+fig(72,50,1,B,"f")+ring(72,56)+`<path d="M40 64h18" stroke="${O}" stroke-width="4" marker-end="url(#ar)"/>`,
+ "他":fig(25,56,.8,"#bbb","f")+fig(72,48,1.1,G,"m")+ring(72,56),
+ "她":fig(25,56,.8,"#bbb","m")+fig(72,48,1.1,PK,"f")+ring(72,56),
+ "是":fig(24,50,.9,O,"m")+`<text x="50" y="66" font-size="34" font-weight="900" text-anchor="middle" fill="${B}">=</text><rect x="64" y="44" width="30" height="22" rx="4" fill="${W}" stroke="${B}" stroke-width="3"/><path d="M70 52h18M70 59h12" stroke="${K}" stroke-width="2"/>`,
+ "叫":fig(30,56,1,O,"f")+`<rect x="50" y="14" width="44" height="28" rx="6" fill="${W}" stroke="${O}" stroke-width="3"/><path d="M58 24h28M58 32h18" stroke="${K}" stroke-width="3"/>`,
+ "什麼":`<text x="50" y="74" font-size="70" font-weight="900" text-anchor="middle" fill="${O}">?</text>`,
+ "名字":`<rect x="16" y="28" width="68" height="44" rx="8" fill="${W}" stroke="${B}" stroke-width="4"/><circle cx="34" cy="50" r="9" fill="${SK}"/><path d="M50 44h24M50 56h16" stroke="${K}" stroke-width="4" stroke-linecap="round"/>`,
+ "人":fig(50,40,1.4,O,"m"),
+ "家":house+fig(32,66,.45,B,"m")+fig(68,66,.45,PK,"f"),
+ "有":`<rect x="34" y="28" width="32" height="26" rx="4" fill="${Y}"/><path d="M20 66q30-10 60 0v10H20z" fill="${SK}"/>`,
+ "幾":`<circle cx="30" cy="66" r="8" fill="${O}"/><circle cx="50" cy="66" r="8" fill="${O}"/><circle cx="70" cy="66" r="8" fill="#eadfd4"/><text x="50" y="48" font-size="40" font-weight="900" text-anchor="middle" fill="${B}">?</text>`,
+ "個":apple(26,56)+apple(50,56)+apple(74,56)+`<path d="M14 76h72" stroke="${B}" stroke-width="3"/>`,
+ "和":apple(28,52,14)+`<text x="50" y="62" font-size="30" font-weight="900" text-anchor="middle" fill="${B}">+</text>`+bread(76,56),
+ "呢":fig(28,58,.8,O,"m")+bubble("…?",62,30,44),
+ "爸爸":fig(50,40,1.4,B,"m")+`<path d="M44 46q6 3 12 0" stroke="${HR}" stroke-width="3" fill="none"/>`,
+ "媽媽":fig(50,40,1.4,PK,"f"),
+ "哥哥":fig(50,36,1.4,G,"m")+`<path d="M86 16v68" stroke="#eadfd4" stroke-width="3"/>`,
+ "弟弟":fig(50,52,1,G,"m")+`<path d="M86 16v68" stroke="#eadfd4" stroke-width="3"/>`,
+ "妹妹":fig(50,52,1,PK,"kid")+`<path d="M86 16v68" stroke="#eadfd4" stroke-width="3"/>`,
+ "老師":board+fig(72,62,.8,G,"f"),
+ "我們":fig(26,52,.8,O,"m")+fig(50,52,.8,O,"f")+fig(74,52,.8,O,"kid")+`<rect x="8" y="34" width="84" height="56" rx="20" fill="none" stroke="${O}" stroke-width="3" stroke-dasharray="6 5"/>`,
+ "你們":fig(14,58,.6,"#bbb","m")+fig(46,50,.8,B,"m")+fig(76,50,.8,B,"f")+`<rect x="28" y="32" width="66" height="58" rx="20" fill="none" stroke="${B}" stroke-width="3" stroke-dasharray="6 5"/>`,
+ "班":board+`<rect x="18" y="68" width="26" height="8" fill="${BR}"/><rect x="56" y="68" width="26" height="8" fill="${BR}"/>`,
+ "同學":fig(32,48,.9,B,"m")+fig(68,48,.9,PK,"kid")+`<rect x="18" y="62" width="10" height="16" rx="3" fill="${Y}"/><rect x="80" y="62" width="10" height="16" rx="3" fill="${Y}"/>`,
+ "男生":fig(50,42,1.3,B,"m"),
+ "女生":fig(50,42,1.3,PK,"kid"),
+ "也":`<rect x="16" y="34" width="28" height="36" rx="6" fill="${O}"/><text x="50" y="62" font-size="24" font-weight="900" text-anchor="middle" fill="${B}">+</text><rect x="56" y="34" width="28" height="36" rx="6" fill="${O}"/><path d="M62 52l6 6 10-12" stroke="${W}" stroke-width="4" fill="none"/><path d="M22 52l6 6 10-12" stroke="${W}" stroke-width="4" fill="none"/>`,
+ "兩":num(2,2),
+ "一":num(1,1),"二":num(2,2),"三":num(3,3),"四":num(4,4),"五":num(5,5),"六":num(6,6),"七":num(7,7),"八":num(8,8),"九":num(9,9),"十":num(10,10),
+ "來":`<path d="M80 18v64H56V18z" fill="${BR}"/>`+fig(30,44,1,O,"m")+`<path d="M44 60h22" stroke="${B}" stroke-width="5" stroke-linecap="round"/><path d="M60 52l8 8-8 8" stroke="${B}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+ "吃":`<path d="M20 50h60q-4 26-30 26T20 50z" fill="${W}" stroke="${B}" stroke-width="4"/><path d="M30 48q20-12 40 0" fill="${W}"/><path d="M62 16l-8 30M74 18l-12 28" stroke="${BR}" stroke-width="4" stroke-linecap="round"/>`,
+ "喝":`<path d="M30 34h40l-5 46H35z" fill="${W}" stroke="${B}" stroke-width="4"/><path d="M33 50h34l-3 28H36z" fill="#8fc3ff"/><path d="M56 40l10-26h10" stroke="${R}" stroke-width="4" fill="none"/>`,
+ "早餐":sun(50,26,10)+plate+bread(50,66),
+ "晚餐":`<path d="M58 14a14 14 0 1 0 10 24a16 16 0 0 1-10-24z" fill="${Y}"/>`+plate+`<path d="M30 70q20-22 40 0z" fill="${O}"/>`,
+ "今天":cal("今"),
+ "牛奶":`<path d="M34 34l8-14h16l8 14v48H34z" fill="${W}" stroke="${B}" stroke-width="4" stroke-linejoin="round"/><rect x="34" y="50" width="32" height="16" fill="${B}"/>`,
+ "麵包":bread(50,56)+`<path d="M24 66h52" stroke="${BR}" stroke-width="2"/>`,
+ "水果":apple(36,58,16)+`<path d="M56 40q30 4 28 34q-12-24-28-26z" fill="${Y}"/>`,
+ "果汁":`<path d="M32 30h36l-5 52H37z" fill="${W}" stroke="${O}" stroke-width="4"/><path d="M35 44h30l-3 36H38z" fill="${Y}"/><circle cx="66" cy="30" r="9" fill="${O}"/>`,
+ "還有":`<rect x="22" y="18" width="46" height="64" rx="6" fill="${W}" stroke="${B}" stroke-width="4"/><path d="M32 34h24M32 48h24" stroke="${K}" stroke-width="4"/><circle cx="70" cy="66" r="14" fill="${O}"/><path d="M70 58v16M62 66h16" stroke="${W}" stroke-width="4"/>`,
+ "還要":`<path d="M32 30h30l-4 48H36z" fill="${W}" stroke="${B}" stroke-width="4"/><path d="M35 46h24l-3 30H38z" fill="${Y}"/><circle cx="72" cy="40" r="14" fill="${O}"/><path d="M72 32v16M64 40h16" stroke="${W}" stroke-width="4"/>`,
+ "喜歡":`<path d="M50 80L22 52a16 16 0 0 1 28-22a16 16 0 0 1 28 22z" fill="${R}"/>`,
+ "很":bars(3),"有一點":bars(1),
+ "太…了":`<rect x="30" y="30" width="40" height="50" rx="4" fill="${W}" stroke="${K}" stroke-width="3"/><rect x="30" y="22" width="40" height="58" rx="4" fill="${O}" opacity=".85"/><path d="M26 26q-6 10 0 20M74 26q6 10 0 20" stroke="${O}" stroke-width="4" fill="none"/><text x="50" y="60" font-size="30" font-weight="900" text-anchor="middle" fill="${W}">!</text>`,
+ "覺得":fig(36,58,.9,O,"f")+`<circle cx="62" cy="30" r="14" fill="${W}" stroke="#eadfd4" stroke-width="3"/><circle cx="50" cy="44" r="4" fill="${W}" stroke="#eadfd4" stroke-width="2"/><path d="M56 30q6 6 12 0" stroke="${O}" stroke-width="3" fill="none"/>`,
+ "夏天":sun(50,50,18),
+ "冬天":[0,60,120].map(d=>`<path d="M50 18v64M44 24l6 6 6-6M44 76l6-6 6 6" stroke="${B}" stroke-width="5" fill="none" stroke-linecap="round" transform="rotate(${d} 50 50)"/>`).join(""),
+ "熱":thermo(48,R)+sun(80,22,7),
+ "冷":thermo(12,B)+`<path d="M80 12v20M71 17l18 10M71 27l18-10" stroke="${B}" stroke-width="3"/>`,
+ "可是":`<path d="M20 74h30q14 0 14-14V26" stroke="${B}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M54 36l10-12 10 12" stroke="${B}" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+ "生日":cake,"蛋糕":`<path d="M20 74l60 0-14-38z" fill="${W}" stroke="#eadfd4" stroke-width="3"/><path d="M28 62l52 0" stroke="${PK}" stroke-width="6"/><circle cx="64" cy="36" r="6" fill="${R}"/>`,
+ "的":fig(30,48,.9,O,"f")+`<path d="M46 62h14" stroke="${B}" stroke-width="4"/><path d="M56 56l6 6-6 6" stroke="${B}" stroke-width="4" fill="none"/><path d="M66 48h24v30H66z" fill="${PK}"/><path d="M72 48q6-10 12 0" stroke="${K}" stroke-width="3" fill="none"/>`,
+ "快":`<circle cx="50" cy="52" r="30" fill="${W}" stroke="${B}" stroke-width="4"/><path d="M50 52V30M50 52l14 4" stroke="${K}" stroke-width="4" stroke-linecap="round"/><path d="M58 22a30 30 0 0 1 20 14" stroke="${O}" stroke-width="6" fill="none"/>`,
+ "到":`<path d="M62 20v62" stroke="${K}" stroke-width="4"/><path d="M64 20h24l-6 10 6 10H64z" fill="${R}"/>`+fig(28,52,.8,O,"m")+`<path d="M38 74h16" stroke="${B}" stroke-width="4"/>`,
+ "好":`<path d="M30 46h10v34H30zM44 46l10-24q8 0 6 12l-2 8h18q6 0 5 7l-4 24q-1 7-8 7H44z" fill="${O}"/>`,
+ "月":cal("月"),"號":cal("28"),
+ "禮物":gift,
+ "玩具":`<circle cx="34" cy="60" r="18" fill="${R}"/><path d="M16 60h36M34 42q-10 18 0 36" stroke="${W}" stroke-width="3" fill="none"/><rect x="58" y="44" width="28" height="34" rx="3" fill="${Y}"/><text x="72" y="68" font-size="18" font-weight="900" text-anchor="middle" fill="${K}">A</text>`,
+ "漫畫書":`<path d="M14 26q18-6 36 2v54q-18-8-36-2zM86 26q-18-6-36 2v54q18-8 36-2z" fill="${W}" stroke="${B}" stroke-width="3"/><rect x="58" y="36" width="22" height="16" rx="8" fill="${O}"/><circle cx="30" cy="48" r="8" fill="${SK}"/>`,
+ "十一":cal("11"),"二十八":cal("28"),"三十":cal("30")};
+ return w=>{const b=D[w];return b?`<svg viewBox="0 0 100 100" aria-hidden="true"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="${O}"/></marker></defs><rect width="100" height="100" rx="18" fill="#fff4ea"/>${b}</svg>`:""}
+})();
+
+const VOC=[[["你好", "nǐ hǎo", "xin chào", "halo", "hello"], ["我", "wǒ", "tôi", "saya", "I, me"], ["你", "nǐ", "bạn", "kamu", "you"], ["他", "tā", "anh ấy", "dia (laki-laki)", "he, him"], ["她", "tā", "cô ấy", "dia (perempuan)", "she, her"], ["是", "shì", "là", "adalah", "to be"], ["叫", "jiào", "tên là, gọi", "bernama", "to be called"], ["什麼", "shénme", "cái gì", "apa", "what"], ["名字", "míngzi", "tên", "nama", "name"]], [["人", "rén", "người", "orang", "person"], ["家", "jiā", "nhà, gia đình", "rumah, keluarga", "home, family"], ["有", "yǒu", "có", "punya, ada", "to have"], ["幾", "jǐ", "mấy", "berapa", "how many"], ["個", "ge", "cái, người (lượng từ)", "kata penggolong", "measure word"], ["和", "hé", "và", "dan", "and"], ["呢", "ne", "còn…?", "bagaimana dengan…?", "question particle"], ["爸爸", "bàba", "bố", "ayah", "dad"], ["媽媽", "māma", "mẹ", "ibu", "mom"], ["哥哥", "gēge", "anh trai", "kakak laki-laki", "older brother"], ["弟弟", "dìdi", "em trai", "adik laki-laki", "younger brother"], ["妹妹", "mèimei", "em gái", "adik perempuan", "younger sister"], ["老師", "lǎoshī", "giáo viên", "guru", "teacher"], ["一", "yī", "một", "satu", "one"], ["二", "èr", "hai", "dua", "two"], ["三", "sān", "ba", "tiga", "three"], ["四", "sì", "bốn", "empat", "four"], ["五", "wǔ", "năm", "lima", "five"]], [["我們", "wǒmen", "chúng tôi", "kami", "we"], ["你們", "nǐmen", "các bạn", "kalian", "you (plural)"], ["班", "bān", "lớp", "kelas", "class"], ["同學", "tóngxué", "bạn học", "teman sekelas", "classmate"], ["男生", "nánshēng", "bạn nam", "laki-laki", "boy"], ["女生", "nǚshēng", "bạn nữ", "perempuan", "girl"], ["也", "yě", "cũng", "juga", "also"], ["兩", "liǎng", "hai (trước lượng từ)", "dua (sebelum penggolong)", "two (before measure words)"], ["六", "liù", "sáu", "enam", "six"], ["七", "qī", "bảy", "tujuh", "seven"], ["八", "bā", "tám", "delapan", "eight"], ["九", "jiǔ", "chín", "sembilan", "nine"], ["十", "shí", "mười", "sepuluh", "ten"]], [["來", "lái", "đến, lại đây", "datang", "to come"], ["吃", "chī", "ăn", "makan", "to eat"], ["喝", "hē", "uống", "minum", "to drink"], ["早餐", "zǎocān", "bữa sáng", "sarapan", "breakfast"], ["晚餐", "wǎncān", "bữa tối", "makan malam", "dinner"], ["今天", "jīntiān", "hôm nay", "hari ini", "today"], ["牛奶", "niúnǎi", "sữa", "susu", "milk"], ["麵包", "miànbāo", "bánh mì", "roti", "bread"], ["水果", "shuǐguǒ", "trái cây", "buah", "fruit"], ["果汁", "guǒzhī", "nước ép", "jus", "juice"], ["還有", "hái yǒu", "còn có", "masih ada", "also have"], ["還要", "hái yào", "còn muốn", "masih mau", "also want"]], [["喜歡", "xǐhuān", "thích", "suka", "to like"], ["很", "hěn", "rất", "sangat", "very"], ["覺得", "juéde", "cảm thấy", "merasa", "to feel"], ["有一點", "yǒu yìdiǎn", "hơi", "agak", "a little"], ["太…了", "tài…le", "quá", "terlalu", "too"], ["夏天", "xiàtiān", "mùa hè", "musim panas", "summer"], ["冬天", "dōngtiān", "mùa đông", "musim dingin", "winter"], ["熱", "rè", "nóng", "panas", "hot"], ["冷", "lěng", "lạnh", "dingin", "cold"], ["可是", "kěshì", "nhưng", "tetapi", "but"]], [["生日", "shēngrì", "sinh nhật", "ulang tahun", "birthday"], ["的", "de", "của", "milik (penanda)", "'s, of"], ["快", "kuài", "sắp", "hampir", "nearly"], ["到", "dào", "đến", "sampai", "to arrive"], ["好", "hǎo", "tốt, được", "baik", "good, OK"], ["月", "yuè", "tháng", "bulan", "month"], ["號", "hào", "ngày", "tanggal", "day of month"], ["蛋糕", "dàngāo", "bánh kem", "kue", "cake"], ["禮物", "lǐwù", "quà", "hadiah", "gift"], ["玩具", "wánjù", "đồ chơi", "mainan", "toy"], ["漫畫書", "mànhuà shū", "truyện tranh", "buku komik", "comic book"], ["十一", "shíyī", "mười một", "sebelas", "eleven"], ["二十八", "èrshíbā", "hai mươi tám", "dua puluh delapan", "twenty-eight"], ["三十", "sānshí", "ba mươi", "tiga puluh", "thirty"]]];
+const LANG={vi:{name:"Tiếng Việt",i:2},id:{name:"Bahasa Indonesia",i:3},en:{name:"English",i:4}};
+const UI={
+ vi:{start:"Bắt đầu",lessons:"Chọn bài",read:"Đọc bài",talk:"Nói chuyện",tap:"Bấm để nói",stop:"Nói xong",slow:"Chậm",again:"Đọc lại",next:"Câu tiếp",py:"Phiên âm",tr:"Nghĩa",heard:"AI nghe được",ai:"AI giải thích",seat:"Số thứ tự",lang:"Ngôn ngữ",voc:"Từ vựng"},
+ id:{start:"Mulai",lessons:"Pilih pelajaran",read:"Membaca",talk:"Bercakap",tap:"Tekan untuk bicara",stop:"Selesai",slow:"Pelan",again:"Ulangi",next:"Berikutnya",py:"Pinyin",tr:"Arti",heard:"AI mendengar",ai:"Penjelasan AI",seat:"Nomor absen",lang:"Bahasa",voc:"Kosakata"},
+ en:{start:"Start",lessons:"Choose a lesson",read:"Read aloud",talk:"Conversation",tap:"Tap to speak",stop:"Done",slow:"Slow",again:"Try again",next:"Next",py:"Pinyin",tr:"Meaning",heard:"AI heard",ai:"AI explains",seat:"Seat no.",lang:"Language",voc:"Words"}};
+const TIPS={
+ retro:{set:"是什生十師熱日書水吃說住",vi:"Cong lưỡi về phía sau khi đọc zh / ch / sh / r (ví dụ 是 shì).",id:"Gulung lidah ke belakang untuk zh / ch / sh / r (contoh 是 shì).",en:"Curl your tongue back for zh / ch / sh / r (e.g. 是 shì)."},
+ asp:{set:"他天太同七去請快可",vi:"Bật hơi mạnh khi đọc t / k / q / ch — đặt tay trước miệng để cảm nhận.",id:"Hembuskan udara kuat untuk t / k / q / ch — taruh tangan di depan mulut.",en:"Push out a puff of air for t / k / q / ch — feel it on your hand."},
+ u:{set:"女去",vi:"Âm ü: nói «i» rồi tròn môi lại (女 nǚ).",id:"Bunyi ü: ucapkan «i» lalu bulatkan bibir (女 nǚ).",en:"For ü: say “ee”, then round your lips (女 nǚ)."},
+ tone:{vi:"Chú ý thanh điệu: bấm «Chậm» nghe lại rồi đọc theo.",id:"Perhatikan nada: tekan «Pelan», dengarkan, lalu tirukan.",en:"Watch the tones: tap “Slow”, listen, then copy it."},
+ good:{vi:"Rất tốt! Bạn đọc rõ ràng.",id:"Bagus sekali! Ucapanmu jelas.",en:"Great job! Very clear."}};
+
+let st={lang:"vi",seat:"",prog:{}};
+try{const s=JSON.parse(localStorage.getItem("sdzw")||"null");if(s)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem("sdzw",JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const app=document.getElementById("app"),bar=document.getElementById("bar"),mic=document.getElementById("mic"),micT=document.getElementById("micT"),playB=document.getElementById("play");
+const u=k=>UI[st.lang][k];
+let view={name:st.seat?"home":"welcome"},showPy=true,showTr=true;
+
+/* ---------- speech: Claude capabilities first, browser APIs as fallback ---------- */
+let dict=null,tts=null,sample=null,rec=null,listening=false,buf="",partial="",onDone=null;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(window.claude&&claude.use){
+ claude.use("dictation").then(d=>{if(!d)return;dict=d;
+  d.onPartial(({text})=>{partial=text;showHeard()});
+  d.onFinal(({text})=>{buf+=text;partial="";showHeard()});
+  d.onState(({state})=>{if(state==="idle"&&listening)finish()})}).catch(()=>{});
+ claude.use("tts").then(t=>{tts=t}).catch(()=>{});
+ claude.use("sample").then(s=>{sample=s;if(view.name==="lesson")render()}).catch(()=>{});
+}
+function speak(text,rate){
+ try{if(window.speechSynthesis){const v=speechSynthesis.getVoices().find(v=>/zh[-_]TW/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^zh/i.test(v.lang));
+  if(v||!tts){speechSynthesis.cancel();const m=new SpeechSynthesisUtterance(text);m.lang="zh-TW";if(v)m.voice=v;m.rate=rate||0.9;speechSynthesis.speak(m);return}}}catch(e){}
+ if(tts)tts.speak(text,{rate:Math.max(0.7,rate||1),language:"zh-TW"}).catch(()=>{});
+}
+function showHeard(){const h=document.getElementById("heard");if(h)h.textContent=(buf+partial)?u("heard")+"："+buf+partial:""}
+function startListen(cb){
+ buf="";partial="";onDone=cb;
+ if(dict){listening=true;setMic();dict.start().catch(e=>{listening=false;setMic();noMic(e&&e.code)});return}
+ if(SR){try{rec=new SR();rec.lang="zh-TW";rec.interimResults=true;rec.continuous=true;
+  rec.onresult=e=>{let f="",p="";for(const r of e.results){if(r.isFinal)f+=r[0].transcript;else p+=r[0].transcript}buf=f;partial=p;showHeard()};
+  rec.onerror=e=>{listening=false;setMic();noMic(e.error)};rec.onend=()=>{if(listening)finish()};
+  rec.start();listening=true;setMic();return}catch(e){}}
+ noMic("none");
+}
+async function stopListen(){if(dict){try{await dict.stop()}catch(e){}}else if(rec){try{rec.stop()}catch(e){}}finish()}
+function finish(){if(!listening)return;listening=false;setMic();const t=(buf+partial).trim();if(onDone)onDone(t)}
+function setMic(){mic.classList.toggle("rec",listening);micT.textContent=listening?"說完了 · "+u("stop"):"按一下開始說 · "+u("tap")}
+function noMic(why){const n=document.getElementById("nomic");if(n)n.hidden=false}
+mic.onclick=()=>{if(listening)stopListen();else if(view.name==="lesson"){startListen(view.tab==="talk"?gotTalk:view.tab==="voc"?gotVoc:gotRead)}};
+playB.onclick=()=>{if(view.name!=="lesson")return;if(view.tab==="talk"){const turn=L[view.l].d[view.k];if(turn)speak(turn[0])}else if(view.tab==="voc")speak(VOC[view.l][view.w][0].replace("…",""),0.7);else speak(L[view.l].s[view.i][0])};
+
+/* ---------- scoring ---------- */
+const DIG="〇一二三四五六七八九";
+function numZh(n){n=+n;if(n<10)return DIG[n];if(n<20)return"十"+(n%10?DIG[n%10]:"");if(n<100)return DIG[Math.floor(n/10)]+"十"+(n%10?DIG[n%10]:"");return String(n).split("").map(d=>DIG[d]).join("")}
+function norm(s){return s.replace(/\d{5,}/g,m=>m.split("").map(d=>DIG[d]).join("")).replace(/\d+/g,numZh)
+ .replace(/早飯/g,"早餐").replace(/晚飯/g,"晚餐").replace(/[她它]/g,"他").replace(/妳/g,"你").replace(/么/g,"麼").replace(/零/g,"〇")
+ .replace(/[^〇一-鿿]/g,"")}
+function align(target,heard){const a=[...norm(target)],b=[...norm(heard)],m=a.length,n=b.length;
+ const D=Array.from({length:m+1},()=>new Array(n+1).fill(0));
+ for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)D[i][j]=a[i]===b[j]?D[i+1][j+1]+1:Math.max(D[i+1][j],D[i][j+1]);
+ const ok=new Array(m).fill(false);let i=0,j=0;while(i<m&&j<n){if(a[i]===b[j]){ok[i]=true;i++;j++}else if(D[i+1][j]>=D[i][j+1])i++;else j++}
+ return {chars:a,ok,score:m?Math.round(ok.filter(Boolean).length/m*100):0}}
+const starsOf=s=>s>=90?3:s>=70?2:s>=40?1:0;
+function tipFor(bad){for(const k of["retro","asp","u"])if(bad.some(c=>TIPS[k].set.includes(c)))return k;return bad.length?"tone":"good"}
+
+/* ---------- views ---------- */
+function render(){
+ const v=view.name;bar.hidden=v!=="lesson";
+ if(v==="welcome")return welcome();if(v==="home")return home();lesson();
+}
+function welcome(){
+ app.innerHTML=`<div class="hero"><h2>說出我的中文</h2><p>AI 朗讀學伴 · 鳳鳴國小進修部</p>${HERO}</div>
+ <label class="f">選語言 <span class="nat">Ngôn ngữ · Bahasa · Language</span></label>
+ <div class="langs">${Object.entries(LANG).map(([k,o])=>`<button data-lang="${k}" aria-pressed="${st.lang===k}">${o.name}</button>`).join("")}</div>
+ <label class="f" for="seat">座號 <span class="nat">${u("seat")}</span></label>
+ <input id="seat" inputmode="numeric" maxlength="3" value="${esc(st.seat)}" placeholder="例如 7">
+ <div class="row"><button class="btn pri" id="go">開始 <span class="nat">${u("start")}</span></button></div>
+ <p class="note">只用座號，不收姓名或電話。</p>`;
+ app.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{st.lang=b.dataset.lang;save();welcome()});
+ document.getElementById("go").onclick=()=>{const s=document.getElementById("seat").value.trim();if(!s){document.getElementById("seat").focus();return}st.seat=s;save();view={name:"home"};render()};
+}
+function leaf(){return`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8c22 10 36 30 30 56-4 18-18 28-30 28S24 82 20 64C14 38 28 18 50 8z" fill="#fff"/><path d="M50 20v70" stroke="#f26b1d" stroke-width="4"/></svg>`}
+function home(){
+ app.innerHTML=`<header><div><h1>說出我的中文</h1><div class="sub">座號 ${esc(st.seat)} · ${LANG[st.lang].name} <button class="toggle" style="display:inline;padding:0" id="chg">更改</button></div></div></header>
+ <h2 style="font-size:20px;margin:0 0 10px">選一課 <span class="nat">${u("lessons")}</span></h2>
+ <div class="list">${L.map((l,i)=>{const p=st.prog[i]||{};return`<button class="lesson" data-l="${i}"><span class="n">${ART[i]}<i>${i+1}</i></span><span><b>${l.t}</b><span class="nat">生活對話：${l.life}</span><span class="nat">單字 ${VOC[i].length} 個 · 練習 ${p.n||0} 次</span></span><span class="stars" aria-label="${p.best||0} 分">${"★".repeat(starsOf(p.best||0))}${"☆".repeat(3-starsOf(p.best||0))}</span></button>`}).join("")}</div>
+ <p class="note">課文取自《學華語向前走1A》第1–6課，僅供本班教學使用；「早飯」一律改稱「早餐」。</p>`;
+ app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{view={name:"lesson",l:+b.dataset.l,tab:"voc",i:0,w:0,k:0,res:null,log:[]};render()});
+ document.getElementById("chg").onclick=()=>{view={name:"welcome"};render()};
+}
+function lesson(){
+ const l=L[view.l],T=view.tab;
+ app.innerHTML=`<header><button class="back" id="bk" aria-label="回首頁">←</button><div><h1>第${view.l+1}課 ${l.t}</h1><div class="sub">座號 ${esc(st.seat)}</div></div></header>
+ <div class="tabs" role="tablist"><button role="tab" aria-selected="${T==="voc"}" data-t="voc">單字<span class="nat">${u("voc")}</span></button><button role="tab" aria-selected="${T==="read"}" data-t="read">課文朗讀<span class="nat">${u("read")}</span></button><button role="tab" aria-selected="${T==="talk"}" data-t="talk">生活對話<span class="nat">${u("talk")}</span></button></div>
+ ${T==="read"?`<div class="banner" aria-hidden="true">${ART[view.l]}</div>`:""}<div id="body"></div>
+ <div id="nomic" class="tip" hidden>這裡不能錄音。請用電腦或 Android 的 Chrome 打開；先用打字試試評分：<div class="type"><input id="typ" placeholder="輸入你念的句子"><button class="btn sky" id="typB">送出</button></div></div>`;
+ document.getElementById("bk").onclick=()=>{if(listening)stopListen();view={name:"home"};render()};
+ app.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{view.tab=b.dataset.t;view.res=null;view.w=0;view.k=0;view.asked=null;view.chat=[];render()});
+ document.getElementById("typB").onclick=()=>{const t=document.getElementById("typ").value;if(!t)return;(view.tab==="talk"?gotTalk:view.tab==="voc"?gotVoc:gotRead)(t)};
+ T==="voc"?vocBody():T==="read"?readBody():talkBody();setMic();
+}
+function readBody(){
+ const l=L[view.l],s=l.s[view.i],li=LANG[st.lang].i,r=view.res;
+ const zh=r?r.chars.map((c,j)=>`<span class="${r.ok[j]?"ok":"bad"}">${c}</span>`).join(""):esc(s[0]);
+ let res="";
+ if(r){const bad=r.chars.filter((c,j)=>!r.ok[j]),k=tipFor(bad);
+  res=`<div class="result"><div class="score"><b>${r.score}</b><span>分</span><span class="stars">${"★".repeat(starsOf(r.score))}${"☆".repeat(3-starsOf(r.score))}</span></div>
+  <div class="tip">${bad.length?`再練習：<b>${esc([...new Set(bad)].join("、"))}</b>`:"念得很好！"}<span class="nat">${esc(TIPS[k][st.lang])}</span></div>
+  ${sample?`<div id="aiTip"></div><div class="row"><button class="btn sky" id="aiB">AI 老師說明 <span class="nat">${u("ai")}</span></button></div>`:""}
+  <div class="row"><button class="btn" id="again">再念一次<span class="nat">${u("again")}</span></button>${view.i<l.s.length-1?`<button class="btn pri" id="nx">下一句<span class="nat">${u("next")}</span></button>`:`<button class="btn pri" id="talkGo">去生活對話<span class="nat">${u("talk")}</span></button>`}</div></div>`}
+ document.getElementById("body").innerHTML=`<div class="dots">${l.s.map((x,j)=>`<i class="${j===view.i?"on":(view.log[j]!=null?"done":"")}"></i>`).join("")}</div>
+ <div class="sent"><div class="py">${showPy?esc(s[1]):""}</div><div class="zh">${zh}</div><div class="tr">${showTr?esc(s[li]):""}</div>
+ <div class="row"><button class="btn" id="p1">▶︎ 聽示範</button><button class="btn" id="p2">🐢 慢速 <span class="nat">${u("slow")}</span></button></div>
+ <div class="toggle"><button id="tp">${showPy?"隱藏":"顯示"}拼音</button><button id="tt">${showTr?"隱藏":"顯示"}${u("tr")}</button></div>
+ <div class="heard" id="heard"></div></div>${res}`;
+ document.getElementById("p1").onclick=()=>speak(s[0],0.9);document.getElementById("p2").onclick=()=>speak(s[0],0.6);
+ document.getElementById("tp").onclick=()=>{showPy=!showPy;readBody()};document.getElementById("tt").onclick=()=>{showTr=!showTr;readBody()};
+ const g=id=>document.getElementById(id);
+ if(g("again"))g("again").onclick=()=>{view.res=null;readBody()};
+ if(g("nx"))g("nx").onclick=()=>{view.i++;view.res=null;readBody()};
+ if(g("talkGo"))g("talkGo").onclick=()=>{view.tab="talk";view.k=0;view.asked=null;view.chat=[];render()};
+ if(g("aiB"))g("aiB").onclick=()=>aiExplain(s[0],view.heard);
+}
+
+function vocBody(){
+ const vs=VOC[view.l],w=vs[view.w],li=LANG[st.lang].i,r=view.res;
+ const zh=r?r.chars.map((c,j)=>`<span class="${r.ok[j]?"ok":"bad"}">${c}</span>`).join(""):esc(w[0]);
+ document.getElementById("body").innerHTML=`<div class="dots">${vs.map((x,j)=>`<i class="${j===view.w?"on":((st.voc||{})[view.l+"-"+j]?"done":"")}"></i>`).join("")}</div>
+ <div class="sent"><div class="pic">${IC(w[0])}</div><div class="py" style="font-size:22px">${esc(w[1])}</div><div class="zh" style="font-size:clamp(48px,16vw,72px)">${zh}</div><div class="tr" style="font-size:18px">${esc(w[li])}</div>
+ <div class="row"><button class="btn" id="p1">▶︎ 聽</button><button class="btn" id="p2">🐢 ${u("slow")}</button></div><div class="heard" id="heard"></div></div>
+ ${r?`<div class="result"><div class="score"><b>${r.score}</b><span>分</span><span class="stars">${"★".repeat(starsOf(r.score))}${"☆".repeat(3-starsOf(r.score))}</span></div><div class="tip">${r.score===100?"念對了！":"再聽一次，跟著念。"}<span class="nat">${esc(TIPS[tipFor(r.chars.filter((c,j)=>!r.ok[j]))][st.lang])}</span></div></div>`:""}
+ <div class="row"><button class="btn" id="pv" ${view.w?"":"disabled"}>← 上一個</button>${view.w<vs.length-1?`<button class="btn pri" id="nv">下一個 →<span class="nat">${u("next")}</span></button>`:`<button class="btn pri" id="toRead">去念課文<span class="nat">${u("read")}</span></button>`}</div>`;
+ const g=id=>document.getElementById(id),t=w[0].replace("…","");
+ g("p1").onclick=()=>speak(t,0.8);g("p2").onclick=()=>speak(t,0.5);
+ if(g("pv"))g("pv").onclick=()=>{if(view.w){view.w--;view.res=null;vocBody()}};
+ if(g("nv"))g("nv").onclick=()=>{view.w++;view.res=null;vocBody()};
+ if(g("toRead"))g("toRead").onclick=()=>{view.tab="read";view.i=0;view.res=null;render()};
+}
+function gotVoc(text){
+ const w=VOC[view.l][view.w];const r=align(w[0].replace("…",""),text);view.res=r;
+ if(r.score>=70){st.voc=st.voc||{};st.voc[view.l+"-"+view.w]=1}
+ const p=st.prog[view.l]||{n:0,best:0};p.n++;st.prog[view.l]=p;save();vocBody();
+}
+function gotRead(text){
+ const s=L[view.l].s[view.i];view.heard=text;const r=align(s[0],text);view.res=r;view.log[view.i]=r.score;
+ const p=st.prog[view.l]||{n:0,best:0};p.n++;const done=view.log.filter(x=>x!=null);
+ if(done.length===L[view.l].s.length)p.best=Math.max(p.best,Math.round(done.reduce((a,b)=>a+b,0)/done.length));
+ st.prog[view.l]=p;save();readBody();
+}
+async function aiExplain(target,heard){
+ const box=document.getElementById("aiTip");box.className="tip";box.textContent="…";
+ const ln=LANG[st.lang].name;
+ try{const r=await sample(`你是溫柔的華語老師，學生是成人新住民，母語為${ln}。目標句：「${target}」。語音辨識聽到：「${heard||"（沒有聽到）"}」。請用${ln}寫兩句簡短說明：先稱讚一個做得好的地方，再指出最需要改的一個字怎麼發音（附拼音）。最後一行用繁體中文寫一句鼓勵。只輸出這三行。`,{modelTier:"quick",onText:({text})=>{box.textContent=text}});box.textContent=r.text}
+ catch(e){box.textContent=e&&e.code==="not_granted"?"AI 說明未開啟。":"現在無法取得 AI 說明，請稍後再試。"}
+}
+function talkBody(){
+ const l=L[view.l],li=LANG[st.lang].i;view.chat=view.chat||[];
+ const turn=l.d[view.k];
+ const msgs=view.chat.map(m=>m.who==="ai"?`<div class="msg ai"><span class="av">${ROLE[view.l]}</span><span>${esc(m.zh)}${m.sub?`<small>${esc(m.sub)}</small>`:""}</span></div>`:`<div class="msg ${m.who}">${esc(m.zh)}${m.sub?`<small>${esc(m.sub)}</small>`:""}</div>`).join("");
+ document.getElementById("body").innerHTML=`<div class="role">${ROLE[view.l]}<div><b>情境</b><span class="nat">${esc(l.life)}</span></div></div><div class="chat" id="chat">${msgs}</div>
+ ${turn?`<div class="hint"><div class="nat">可以這樣說 · ${u("tap")}</div><div class="zh">${esc(turn[1])}</div><div class="tr">${esc(turn[li+1])}</div></div><div class="heard" id="heard"></div>`
+ :`<div class="result"><b>完成這段對話！</b><span class="nat">${esc(TIPS.good[st.lang])}</span><div class="row"><button class="btn" id="re">再來一次<span class="nat">${u("again")}</span></button><button class="btn pri" id="hm">回首頁</button></div></div>`}`;
+ if(turn&&view.asked!==view.k){view.asked=view.k;view.chat.push({who:"ai",zh:turn[0]});speak(turn[0]);talkBody();return}
+ const g=id=>document.getElementById(id);
+ if(g("re"))g("re").onclick=()=>{view.k=0;view.asked=null;view.chat=[];talkBody()};
+ if(g("hm"))g("hm").onclick=()=>{view={name:"home"};render()};
+}
+async function gotTalk(text){
+ const turn=L[view.l].d[view.k];if(!turn)return;
+ const n=norm(text),hit=turn[2].some(k=>n.includes(norm(k))||text.includes(k));
+ view.chat.push({who:"me",zh:text||"（沒有聽到）"});
+ if(hit){view.chat.push({who:"ai",zh:"很好！",sub:TIPS.good[st.lang]});view.k++}
+ else{const li=LANG[st.lang].i;view.chat.push({who:"ai",zh:"我再說一次，你可以照提示說。",sub:turn[li+1]})}
+
+ const p=st.prog[view.l]||{n:0,best:0};p.n++;st.prog[view.l]=p;save();
+ talkBody();
+}
+render();
+try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
