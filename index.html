@@ -55,6 +55,8 @@ select,input{width:100%;font:inherit;font-size:17px;min-height:52px;border:2px s
 .sent{background:var(--card);border-radius:24px;padding:22px 18px;text-align:center}
 .py{color:var(--sky);font-size:17px;min-height:1.6em}
 .zh{font-size:clamp(28px,8vw,40px);font-weight:700;line-height:1.35;letter-spacing:.04em;margin:4px 0}
+.tn{color:var(--bad);font-weight:800}.tonebox{margin-top:12px;background:color-mix(in srgb,var(--bad) 8%,var(--bg));border:2px solid color-mix(in srgb,var(--bad) 35%,transparent);border-radius:16px;padding:12px 14px;font-size:15px;text-align:left}.tonebox>b{color:var(--bad);display:block;margin-bottom:4px}.tonebox .nat{margin-top:6px}.link{border:0;background:none;color:var(--sky);text-decoration:underline;min-height:44px;padding:0;font-size:15px}.legend{display:grid;gap:6px;margin-top:4px}.lg{display:flex;align-items:center;gap:8px}.lg svg{width:36px;height:28px;color:var(--bad);flex:none}.lg small{color:var(--mut);margin-left:6px}
+.zh ruby{ruby-position:over}.zh rt{font-size:.42em;letter-spacing:0;color:var(--sky);font-weight:500}
 .zh span.ok{color:var(--ok)}.zh span.bad{color:var(--bad);text-decoration:underline wavy;text-underline-offset:6px}
 .tr{color:var(--mut);font-size:15px}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
@@ -237,6 +239,48 @@ const IC=(()=>{
 })();
 
 const VOC=[[["你好", "nǐ hǎo", "xin chào", "halo", "hello"], ["我", "wǒ", "tôi", "saya", "I, me"], ["你", "nǐ", "bạn", "kamu", "you"], ["他", "tā", "anh ấy", "dia (laki-laki)", "he, him"], ["她", "tā", "cô ấy", "dia (perempuan)", "she, her"], ["是", "shì", "là", "adalah", "to be"], ["叫", "jiào", "tên là, gọi", "bernama", "to be called"], ["什麼", "shénme", "cái gì", "apa", "what"], ["名字", "míngzi", "tên", "nama", "name"]], [["人", "rén", "người", "orang", "person"], ["家", "jiā", "nhà, gia đình", "rumah, keluarga", "home, family"], ["有", "yǒu", "có", "punya, ada", "to have"], ["幾", "jǐ", "mấy", "berapa", "how many"], ["個", "ge", "cái, người (lượng từ)", "kata penggolong", "measure word"], ["和", "hé", "và", "dan", "and"], ["呢", "ne", "còn…?", "bagaimana dengan…?", "question particle"], ["爸爸", "bàba", "bố", "ayah", "dad"], ["媽媽", "māma", "mẹ", "ibu", "mom"], ["哥哥", "gēge", "anh trai", "kakak laki-laki", "older brother"], ["弟弟", "dìdi", "em trai", "adik laki-laki", "younger brother"], ["妹妹", "mèimei", "em gái", "adik perempuan", "younger sister"], ["老師", "lǎoshī", "giáo viên", "guru", "teacher"], ["一", "yī", "một", "satu", "one"], ["二", "èr", "hai", "dua", "two"], ["三", "sān", "ba", "tiga", "three"], ["四", "sì", "bốn", "empat", "four"], ["五", "wǔ", "năm", "lima", "five"]], [["我們", "wǒmen", "chúng tôi", "kami", "we"], ["你們", "nǐmen", "các bạn", "kalian", "you (plural)"], ["班", "bān", "lớp", "kelas", "class"], ["同學", "tóngxué", "bạn học", "teman sekelas", "classmate"], ["男生", "nánshēng", "bạn nam", "laki-laki", "boy"], ["女生", "nǚshēng", "bạn nữ", "perempuan", "girl"], ["也", "yě", "cũng", "juga", "also"], ["兩", "liǎng", "hai (trước lượng từ)", "dua (sebelum penggolong)", "two (before measure words)"], ["六", "liù", "sáu", "enam", "six"], ["七", "qī", "bảy", "tujuh", "seven"], ["八", "bā", "tám", "delapan", "eight"], ["九", "jiǔ", "chín", "sembilan", "nine"], ["十", "shí", "mười", "sepuluh", "ten"]], [["來", "lái", "đến, lại đây", "datang", "to come"], ["吃", "chī", "ăn", "makan", "to eat"], ["喝", "hē", "uống", "minum", "to drink"], ["早餐", "zǎocān", "bữa sáng", "sarapan", "breakfast"], ["晚餐", "wǎncān", "bữa tối", "makan malam", "dinner"], ["今天", "jīntiān", "hôm nay", "hari ini", "today"], ["牛奶", "niúnǎi", "sữa", "susu", "milk"], ["麵包", "miànbāo", "bánh mì", "roti", "bread"], ["水果", "shuǐguǒ", "trái cây", "buah", "fruit"], ["果汁", "guǒzhī", "nước ép", "jus", "juice"], ["還有", "hái yǒu", "còn có", "masih ada", "also have"], ["還要", "hái yào", "còn muốn", "masih mau", "also want"]], [["喜歡", "xǐhuān", "thích", "suka", "to like"], ["很", "hěn", "rất", "sangat", "very"], ["覺得", "juéde", "cảm thấy", "merasa", "to feel"], ["有一點", "yǒu yìdiǎn", "hơi", "agak", "a little"], ["太…了", "tài…le", "quá", "terlalu", "too"], ["夏天", "xiàtiān", "mùa hè", "musim panas", "summer"], ["冬天", "dōngtiān", "mùa đông", "musim dingin", "winter"], ["熱", "rè", "nóng", "panas", "hot"], ["冷", "lěng", "lạnh", "dingin", "cold"], ["可是", "kěshì", "nhưng", "tetapi", "but"]], [["生日", "shēngrì", "sinh nhật", "ulang tahun", "birthday"], ["的", "de", "của", "milik (penanda)", "'s, of"], ["快", "kuài", "sắp", "hampir", "nearly"], ["到", "dào", "đến", "sampai", "to arrive"], ["好", "hǎo", "tốt, được", "baik", "good, OK"], ["月", "yuè", "tháng", "bulan", "month"], ["號", "hào", "ngày", "tanggal", "day of month"], ["蛋糕", "dàngāo", "bánh kem", "kue", "cake"], ["禮物", "lǐwù", "quà", "hadiah", "gift"], ["玩具", "wánjù", "đồ chơi", "mainan", "toy"], ["漫畫書", "mànhuà shū", "truyện tranh", "buku komik", "comic book"], ["十一", "shíyī", "mười một", "sebelas", "eleven"], ["二十八", "èrshíbā", "hai mươi tám", "dua puluh delapan", "twenty-eight"], ["三十", "sānshí", "ba mươi", "tiga puluh", "thirty"]]];
+const ZY=(()=>{
+ const TM={"ā":["a",1],"á":["a",2],"ǎ":["a",3],"à":["a",4],"ē":["e",1],"é":["e",2],"ě":["e",3],"è":["e",4],"ī":["i",1],"í":["i",2],"ǐ":["i",3],"ì":["i",4],"ō":["o",1],"ó":["o",2],"ǒ":["o",3],"ò":["o",4],"ū":["u",1],"ú":["u",2],"ǔ":["u",3],"ù":["u",4],"ǖ":["v",1],"ǘ":["v",2],"ǚ":["v",3],"ǜ":["v",4],"ü":["v",0]};
+ const INI={b:"ㄅ",p:"ㄆ",m:"ㄇ",f:"ㄈ",d:"ㄉ",t:"ㄊ",n:"ㄋ",l:"ㄌ",g:"ㄍ",k:"ㄎ",h:"ㄏ",j:"ㄐ",q:"ㄑ",x:"ㄒ",zh:"ㄓ",ch:"ㄔ",sh:"ㄕ",r:"ㄖ",z:"ㄗ",c:"ㄘ",s:"ㄙ"};
+ const FIN={a:"ㄚ",o:"ㄛ",e:"ㄜ",ai:"ㄞ",ei:"ㄟ",ao:"ㄠ",ou:"ㄡ",an:"ㄢ",en:"ㄣ",ang:"ㄤ",eng:"ㄥ",er:"ㄦ",i:"ㄧ",ia:"ㄧㄚ",ie:"ㄧㄝ",iao:"ㄧㄠ",iu:"ㄧㄡ",ian:"ㄧㄢ",in:"ㄧㄣ",iang:"ㄧㄤ",ing:"ㄧㄥ",iong:"ㄩㄥ",u:"ㄨ",ua:"ㄨㄚ",uo:"ㄨㄛ",uai:"ㄨㄞ",ui:"ㄨㄟ",uan:"ㄨㄢ",un:"ㄨㄣ",uang:"ㄨㄤ",ong:"ㄨㄥ",ueng:"ㄨㄥ",v:"ㄩ",ve:"ㄩㄝ",van:"ㄩㄢ",vn:"ㄩㄣ"};
+ const Y={yi:"i",ya:"ia",ye:"ie",yao:"iao",you:"iu",yan:"ian",yin:"in",yang:"iang",ying:"ing",yong:"iong",yu:"v",yue:"ve",yuan:"van",yun:"vn",wu:"u",wa:"ua",wo:"uo",wai:"uai",wei:"ui",wan:"uan",wen:"un",wang:"uang",weng:"ueng"};
+ const syl=s=>{ // toneless syllable -> zhuyin or null
+  if(Y[s])return FIN[Y[s]];
+  if(s==="er")return "ㄦ";
+  let ini="";for(const k of ["zh","ch","sh"])if(s.startsWith(k)){ini=k;break}
+  if(!ini&&INI[s[0]])ini=s[0];
+  if(!ini)return FIN[s]||null;
+  let f=s.slice(ini.length);
+  if(f==="i"&&"zh ch sh r z c s".split(" ").includes(ini))return INI[ini];
+  if("jqx".includes(ini)&&f[0]==="u")f="v"+f.slice(1);
+  if(f==="")return null;
+  return FIN[f]?INI[ini]+FIN[f]:null};
+ const TONE=["˙","","ˊ","ˇ","ˋ"];
+ function word(w){ // returns [zhuyin...] or null
+  let p="",t=[];for(const ch of w.toLowerCase()){if(TM[ch]){p+=TM[ch][0];t.push(TM[ch][1])}else if(/[a-z]/.test(ch)){p+=ch;t.push(0)}}
+  const n=p.length,best=new Array(n+1).fill(null);best[0]=[];
+  for(let i=0;i<n;i++){if(!best[i])continue;for(let j=Math.min(n,i+6);j>i;j--){const s=p.slice(i,j),z=syl(s);if(z&&(!best[j]||best[j].length>best[i].length+1))best[j]=best[i].concat([[i,j,z]])}}
+  if(!best[n])return null;
+  return best[n].map(([i,j,z])=>{const tone=Math.max(...t.slice(i,j));return tone===0?"˙"+z:z+TONE[tone]})}
+ return function(py){const out=[];for(const w of py.split(/[^A-Za-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]+/).filter(Boolean)){const r=word(w);if(!r)return null;out.push(...r)}return out}
+})();
+
+const PYH={"老師好，我叫阿蘭。": "Lǎoshī hǎo, wǒ jiào Ā Lán.", "他叫林東明。": "Tā jiào Lín Dōngmíng.", "我家有四個人。": "Wǒ jiā yǒu sì ge rén.", "爸爸、媽媽、弟弟和我。": "Bàba, māma, dìdi hé wǒ.", "我們班有十個同學。": "Wǒmen bān yǒu shí ge tóngxué.", "兩個男生，八個女生。": "Liǎng ge nánshēng, bā ge nǚshēng.", "你們班也有十個同學。": "Nǐmen bān yě yǒu shí ge tóngxué.", "我要吃麵包，還要吃水果。": "Wǒ yào chī miànbāo, hái yào chī shuǐguǒ.", "我要喝牛奶，還要喝果汁。": "Wǒ yào hē niúnǎi, hái yào hē guǒzhī.", "我也覺得有一點冷。": "Wǒ yě juéde yǒu yìdiǎn lěng.", "我不喜歡冬天，冬天太冷了。": "Wǒ bù xǐhuān dōngtiān, dōngtiān tài lěng le.", "我喜歡夏天，可是夏天太熱了。": "Wǒ xǐhuān xiàtiān, kěshì xiàtiān tài rè le.", "好！你的生日是幾月幾號？": "Hǎo! Nǐ de shēngrì shì jǐ yuè jǐ hào?", "我的生日是九月三十號。": "Wǒ de shēngrì shì jiǔ yuè sānshí hào.", "我喜歡蛋糕和漫畫書。": "Wǒ xǐhuān dàngāo hé mànhuà shū."};
+const isHan=c=>/[\u4e00-\u9fff\u3007]/.test(c);
+const zyRt=z=>z[0]==="˙"?`<b class="tn">˙</b>${z.slice(1)}`:(/[ˊˇˋ]$/.test(z)?`${z.slice(0,-1)}<b class="tn">${z.slice(-1)}</b>`:z);
+const toneOf=z=>z[0]==="˙"?5:z.endsWith("ˊ")?2:z.endsWith("ˇ")?3:z.endsWith("ˋ")?4:1;
+function rb(text,py,ok){const z=py?ZY(py):null;const hs=[...text].filter(isHan).length;const useZ=showZy&&z&&z.length===hs;let k=0;
+ return [...text].map(c=>{if(!isHan(c))return esc(c);const i=k++;const cls=ok?(ok[i]?"ok":"bad"):"";const inner=useZ?`<ruby>${esc(c)}<rt>${zyRt(z[i])}</rt></ruby>`:esc(c);return cls?`<span class="${cls}">${inner}</span>`:inner}).join("")}
+const pyH=py=>esc(py).replace(/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/g,m=>`<b class="tn">${m}</b>`);
+const TT={vi:"Chú ý thanh điệu: dấu màu đỏ là thanh điệu. Hai thanh 3 đi liền nhau thì chữ đầu đọc thành thanh 2.",id:"Perhatikan nada: tanda merah adalah nada. Jika dua nada ke-3 berurutan, yang pertama dibaca nada ke-2.",en:"Watch the tones: the red marks show each tone. When two 3rd tones come together, say the first one as a 2nd tone."};
+function toneTips(text,py){const z=py?ZY(py):null;if(!z)return"";const tk=[];let k=0,prev=null;const pairs=[];
+ for(const c of text){if(!isHan(c)){prev=null;continue}const t=toneOf(z[k]);if(prev&&prev.t===3&&t===3)pairs.push(prev.c+c);prev={c,t};k++}
+ const lines=[];if(pairs.length)lines.push(`兩個三聲連在一起：${[...new Set(pairs)].slice(0,3).map(x=>"「"+x+"」").join("、")}，前面的字要念成二聲。`);
+ if(/[一不]/.test(text))lines.push("「一」「不」會變調，請照紅色記號念。");
+ const cnt=[0,0,0,0,0];z.forEach(x=>cnt[toneOf(x)-1]++);const most=cnt.indexOf(Math.max(...cnt));
+ lines.push(`這${[...text].filter(isHan).length>2?"句":"個詞"}最多的是${["一聲","二聲","三聲","四聲","輕聲"][most]}，念的時候特別注意。`);
+ return `<div class="tonebox"><b>聲調提醒</b>${lines.map(l=>`<div>${l}</div>`).join("")}<span class="nat">${esc(TT[st.lang])}</span><button class="link" data-legend>四聲怎麼念？</button><div class="legend" ${showLeg?"":"hidden"}>${LEG}</div></div>`}
+const LEG=[["ˉ","一聲","高高平平","M4 6H36"],["ˊ","二聲","從中間往上揚","M4 24L36 4"],["ˇ","三聲","先降下去再升起來","M4 12L18 28L36 8"],["ˋ","四聲","從高處用力往下","M4 4L36 28"],["˙","輕聲","輕輕短短","M18 18h4"]].map(([m,n,d,path])=>`<span class="lg"><svg viewBox="0 0 40 32"><path d="${path}" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/></svg><b class="tn">${m}</b> ${n}<small>${d}</small></span>`).join("");
 const LANG={vi:{name:"Tiếng Việt",i:2},id:{name:"Bahasa Indonesia",i:3},en:{name:"English",i:4}};
 const UI={
  vi:{start:"Bắt đầu",lessons:"Chọn bài",read:"Đọc bài",talk:"Nói chuyện",tap:"Bấm để nói",stop:"Nói xong",slow:"Chậm",again:"Đọc lại",next:"Câu tiếp",py:"Phiên âm",tr:"Nghĩa",heard:"AI nghe được",ai:"AI giải thích",seat:"Số thứ tự",lang:"Ngôn ngữ",voc:"Từ vựng"},
@@ -255,7 +299,7 @@ const save=()=>{try{localStorage.setItem("sdzw",JSON.stringify(st))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const app=document.getElementById("app"),bar=document.getElementById("bar"),mic=document.getElementById("mic"),micT=document.getElementById("micT"),playB=document.getElementById("play");
 const u=k=>UI[st.lang][k];
-let view={name:st.seat?"home":"welcome"},showPy=true,showTr=true;
+let view={name:st.seat?"home":"welcome"},showPy=true,showTr=true,showZy=true,showLeg=false;
 
 /* ---------- speech: Claude capabilities first, browser APIs as fallback ---------- */
 let dict=null,tts=null,sample=null,rec=null,listening=false,buf="",partial="",onDone=null;
@@ -287,6 +331,7 @@ async function stopListen(){if(dict){try{await dict.stop()}catch(e){}}else if(re
 function finish(){if(!listening)return;listening=false;setMic();const t=(buf+partial).trim();if(onDone)onDone(t)}
 function setMic(){mic.classList.toggle("rec",listening);micT.textContent=listening?"說完了 · "+u("stop"):"按一下開始說 · "+u("tap")}
 function noMic(why){const n=document.getElementById("nomic");if(n)n.hidden=false}
+app.addEventListener("click",e=>{if(e.target.closest("[data-legend]")){showLeg=!showLeg;app.querySelectorAll(".legend").forEach(x=>x.hidden=!showLeg)}});
 mic.onclick=()=>{if(listening)stopListen();else if(view.name==="lesson"){startListen(view.tab==="talk"?gotTalk:view.tab==="voc"?gotVoc:gotRead)}};
 playB.onclick=()=>{if(view.name!=="lesson")return;if(view.tab==="talk"){const turn=L[view.l].d[view.k];if(turn)speak(turn[0])}else if(view.tab==="voc")speak(VOC[view.l][view.w][0].replace("…",""),0.7);else speak(L[view.l].s[view.i][0])};
 
@@ -310,7 +355,7 @@ function render(){
  if(v==="welcome")return welcome();if(v==="home")return home();lesson();
 }
 function welcome(){
- app.innerHTML=`<div class="hero"><h2>說出我的中文</h2><p>AI 朗讀學伴 · 鳳鳴國小進修部</p>${HERO}</div>
+ app.innerHTML=`<div class="hero"><h2>說出我的中文</h2><p>AI 朗語學伴 · 鳳鳴國小進修部</p>${HERO}</div>
  <label class="f">選語言 <span class="nat">Ngôn ngữ · Bahasa · Language</span></label>
  <div class="langs">${Object.entries(LANG).map(([k,o])=>`<button data-lang="${k}" aria-pressed="${st.lang===k}">${o.name}</button>`).join("")}</div>
  <label class="f" for="seat">座號 <span class="nat">${u("seat")}</span></label>
@@ -342,20 +387,20 @@ function lesson(){
 }
 function readBody(){
  const l=L[view.l],s=l.s[view.i],li=LANG[st.lang].i,r=view.res;
- const zh=r?r.chars.map((c,j)=>`<span class="${r.ok[j]?"ok":"bad"}">${c}</span>`).join(""):esc(s[0]);
+ const zh=rb(s[0],s[1],r?r.ok:null);
  let res="";
  if(r){const bad=r.chars.filter((c,j)=>!r.ok[j]),k=tipFor(bad);
   res=`<div class="result"><div class="score"><b>${r.score}</b><span>分</span><span class="stars">${"★".repeat(starsOf(r.score))}${"☆".repeat(3-starsOf(r.score))}</span></div>
-  <div class="tip">${bad.length?`再練習：<b>${esc([...new Set(bad)].join("、"))}</b>`:"念得很好！"}<span class="nat">${esc(TIPS[k][st.lang])}</span></div>
+  <div class="tip">${bad.length?`再練習：<b>${esc([...new Set(bad)].join("、"))}</b>`:"念得很好！"}<span class="nat">${esc(TIPS[k][st.lang])}</span><div style="margin-top:6px;color:var(--bad)">AI 只能聽出字有沒有念對，聲調請對照紅色記號，再聽一次慢速示範檢查。</div></div>
   ${sample?`<div id="aiTip"></div><div class="row"><button class="btn sky" id="aiB">AI 老師說明 <span class="nat">${u("ai")}</span></button></div>`:""}
   <div class="row"><button class="btn" id="again">再念一次<span class="nat">${u("again")}</span></button>${view.i<l.s.length-1?`<button class="btn pri" id="nx">下一句<span class="nat">${u("next")}</span></button>`:`<button class="btn pri" id="talkGo">去生活對話<span class="nat">${u("talk")}</span></button>`}</div></div>`}
  document.getElementById("body").innerHTML=`<div class="dots">${l.s.map((x,j)=>`<i class="${j===view.i?"on":(view.log[j]!=null?"done":"")}"></i>`).join("")}</div>
- <div class="sent"><div class="py">${showPy?esc(s[1]):""}</div><div class="zh">${zh}</div><div class="tr">${showTr?esc(s[li]):""}</div>
+ <div class="sent"><div class="py">${showPy?pyH(s[1]):""}</div><div class="zh">${zh}</div><div class="tr">${showTr?esc(s[li]):""}</div>
  <div class="row"><button class="btn" id="p1">▶︎ 聽示範</button><button class="btn" id="p2">🐢 慢速 <span class="nat">${u("slow")}</span></button></div>
- <div class="toggle"><button id="tp">${showPy?"隱藏":"顯示"}拼音</button><button id="tt">${showTr?"隱藏":"顯示"}${u("tr")}</button></div>
- <div class="heard" id="heard"></div></div>${res}`;
+ <div class="toggle"><button id="tz">${showZy?"隱藏":"顯示"}注音</button><button id="tp">${showPy?"隱藏":"顯示"}拼音</button><button id="tt">${showTr?"隱藏":"顯示"}${u("tr")}</button></div>
+ <div class="heard" id="heard"></div></div>${toneTips(s[0],s[1])}${res}`;
  document.getElementById("p1").onclick=()=>speak(s[0],0.9);document.getElementById("p2").onclick=()=>speak(s[0],0.6);
- document.getElementById("tp").onclick=()=>{showPy=!showPy;readBody()};document.getElementById("tt").onclick=()=>{showTr=!showTr;readBody()};
+ document.getElementById("tz").onclick=()=>{showZy=!showZy;readBody()};document.getElementById("tp").onclick=()=>{showPy=!showPy;readBody()};document.getElementById("tt").onclick=()=>{showTr=!showTr;readBody()};
  const g=id=>document.getElementById(id);
  if(g("again"))g("again").onclick=()=>{view.res=null;readBody()};
  if(g("nx"))g("nx").onclick=()=>{view.i++;view.res=null;readBody()};
@@ -365,14 +410,16 @@ function readBody(){
 
 function vocBody(){
  const vs=VOC[view.l],w=vs[view.w],li=LANG[st.lang].i,r=view.res;
- const zh=r?r.chars.map((c,j)=>`<span class="${r.ok[j]?"ok":"bad"}">${c}</span>`).join(""):esc(w[0]);
+ const zh=rb(w[0],w[1],r?r.ok:null);
  document.getElementById("body").innerHTML=`<div class="dots">${vs.map((x,j)=>`<i class="${j===view.w?"on":((st.voc||{})[view.l+"-"+j]?"done":"")}"></i>`).join("")}</div>
- <div class="sent"><div class="pic">${IC(w[0])}</div><div class="py" style="font-size:22px">${esc(w[1])}</div><div class="zh" style="font-size:clamp(48px,16vw,72px)">${zh}</div><div class="tr" style="font-size:18px">${esc(w[li])}</div>
- <div class="row"><button class="btn" id="p1">▶︎ 聽</button><button class="btn" id="p2">🐢 ${u("slow")}</button></div><div class="heard" id="heard"></div></div>
+ <div class="sent"><div class="pic">${IC(w[0])}</div><div class="py" style="font-size:22px">${showPy?pyH(w[1]):""}</div><div class="zh" style="font-size:clamp(48px,16vw,72px)">${zh}</div><div class="tr" style="font-size:18px">${esc(w[li])}</div>
+ <div class="toggle"><button id="tz">${showZy?"隱藏":"顯示"}注音</button><button id="tp">${showPy?"隱藏":"顯示"}拼音</button></div>
+ <div class="row"><button class="btn" id="p1">▶︎ 聽</button><button class="btn" id="p2">🐢 ${u("slow")}</button></div><div class="heard" id="heard"></div></div>${toneTips(w[0],w[1])}
  ${r?`<div class="result"><div class="score"><b>${r.score}</b><span>分</span><span class="stars">${"★".repeat(starsOf(r.score))}${"☆".repeat(3-starsOf(r.score))}</span></div><div class="tip">${r.score===100?"念對了！":"再聽一次，跟著念。"}<span class="nat">${esc(TIPS[tipFor(r.chars.filter((c,j)=>!r.ok[j]))][st.lang])}</span></div></div>`:""}
  <div class="row"><button class="btn" id="pv" ${view.w?"":"disabled"}>← 上一個</button>${view.w<vs.length-1?`<button class="btn pri" id="nv">下一個 →<span class="nat">${u("next")}</span></button>`:`<button class="btn pri" id="toRead">去念課文<span class="nat">${u("read")}</span></button>`}</div>`;
  const g=id=>document.getElementById(id),t=w[0].replace("…","");
  g("p1").onclick=()=>speak(t,0.8);g("p2").onclick=()=>speak(t,0.5);
+ g("tz").onclick=()=>{showZy=!showZy;vocBody()};g("tp").onclick=()=>{showPy=!showPy;vocBody()};
  if(g("pv"))g("pv").onclick=()=>{if(view.w){view.w--;view.res=null;vocBody()}};
  if(g("nv"))g("nv").onclick=()=>{view.w++;view.res=null;vocBody()};
  if(g("toRead"))g("toRead").onclick=()=>{view.tab="read";view.i=0;view.res=null;render()};
@@ -399,7 +446,7 @@ function talkBody(){
  const turn=l.d[view.k];
  const msgs=view.chat.map(m=>m.who==="ai"?`<div class="msg ai"><span class="av">${ROLE[view.l]}</span><span>${esc(m.zh)}${m.sub?`<small>${esc(m.sub)}</small>`:""}</span></div>`:`<div class="msg ${m.who}">${esc(m.zh)}${m.sub?`<small>${esc(m.sub)}</small>`:""}</div>`).join("");
  document.getElementById("body").innerHTML=`<div class="role">${ROLE[view.l]}<div><b>情境</b><span class="nat">${esc(l.life)}</span></div></div><div class="chat" id="chat">${msgs}</div>
- ${turn?`<div class="hint"><div class="nat">可以這樣說 · ${u("tap")}</div><div class="zh">${esc(turn[1])}</div><div class="tr">${esc(turn[li+1])}</div></div><div class="heard" id="heard"></div>`
+ ${turn?`<div class="hint"><div class="nat">可以這樣說 · ${u("tap")}</div><div class="py">${showPy&&PYH[turn[1]]?pyH(PYH[turn[1]]):""}</div><div class="zh">${rb(turn[1],PYH[turn[1]],null)}</div><div class="tr">${esc(turn[li+1])}</div></div><div class="heard" id="heard"></div>`
  :`<div class="result"><b>完成這段對話！</b><span class="nat">${esc(TIPS.good[st.lang])}</span><div class="row"><button class="btn" id="re">再來一次<span class="nat">${u("again")}</span></button><button class="btn pri" id="hm">回首頁</button></div></div>`}`;
  if(turn&&view.asked!==view.k){view.asked=view.k;view.chat.push({who:"ai",zh:turn[0]});speak(turn[0]);talkBody();return}
  const g=id=>document.getElementById(id);
